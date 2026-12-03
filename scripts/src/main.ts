@@ -8,6 +8,8 @@ import { HachimiGame } from "./hachimi";
 import { stopAllSound } from "./utils/sound";
 import { Vec } from "./utils/type_helper";
 import { GetPlayerSave, LoadOrCreatePlayerSave } from "./player_save";
+import { handleSongChat } from "./song_chat";
+import { CHAT_SONG_SELECTION } from "./song_list";
 
 let scrInsConnection: undefined | number = undefined;
 let reloaded = false;
@@ -162,7 +164,12 @@ function main() {
             Instance.ServerCommand("weapon_accuracy_nospread 1");
         }
 
-        scheduleTick(inst.onTick.bind(inst));
+        scheduleTick(() => {
+            if (HachimiGame.instance === inst) {
+                void inst.songList.onTick();
+                inst.onTick();
+            }
+        });
 
         inst.trackTime = playerSave.trackTime;
         inst.judgeOffset = playerSave.judgeOffset;
@@ -196,6 +203,8 @@ function main() {
     Instance.OnPlayerChat(({ player, text }) => {
         if (text === "jump") {
             enableSuperJump();
+        } else if (CHAT_SONG_SELECTION && player) {
+            handleSongChat(text);
         }
     });
 

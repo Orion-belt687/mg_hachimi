@@ -1,10 +1,11 @@
 import { Instance } from "cs_script/point_script";
-import { HachimiGame } from "./hachimi";
+import type { HachimiGame } from "./hachimi";
 import { charts } from "./musics";
 import { createSoundEvent, SoundEffect } from "./utils/sound";
-import { nextTick, scheduleTick } from "./utils/scheduler";
 import { GetPlayerSave } from "./player_save";
 import { C } from "./constants";
+
+export const CHAT_SONG_SELECTION = true;
 
 export class SongList {
     COUNT = 12;
@@ -19,16 +20,18 @@ export class SongList {
     _se: SoundEffect | undefined = undefined;
     _preview: SoundEffect | undefined = undefined;
     _previewStarted = false;
+    private previewRevision = 0;
 
     _lastChangeTime = 0;
 
     constructor(
         private readonly game: HachimiGame
     ) {
-        createSoundEvent("effect.music_list_scoll")
-            .then(v => this._se = v);
+        if (!CHAT_SONG_SELECTION) {
+            createSoundEvent("effect.music_list_scoll")
+                .then(v => this._se = v);
+        }
 
-        scheduleTick(this.onTick.bind(this));
     }
 
     private setItemProgress(index: number, progress: number) {
@@ -105,9 +108,23 @@ export class SongList {
     }
 
     setIndex(targetReal: number) {
-        const currentReal = this.realIndex;
         const total = this.targetArray.length;
-        if (total === 0) return;
+        if (!Number.isInteger(targetReal) || targetReal < 0 || targetReal >= total) {
+            return;
+        }
+
+        if (CHAT_SONG_SELECTION) {
+            this.stopPreview();
+            this._previewStarted = false;
+            this._lastChangeTime = Instance.GetGameTime();
+            this.index = this._displayIndex = this._lastDisplayIndex = targetReal;
+            this.game.musicIndex = targetReal;
+            this.game.updateMusic();
+            this.updateSavedDataText();
+            return;
+        }
+
+        const currentReal = this.realIndex;
 
         let diff = targetReal - currentReal;
 
@@ -120,6 +137,7 @@ export class SongList {
     }
 
     stopPreview() {
+        this.previewRevision++;
         if (this._preview) {
             this._preview.kill();
             this._preview = undefined;
@@ -177,14 +195,24 @@ export class SongList {
     }
 
     async onTick() {
-        if (this._displayIndex == this.index) {
+        if (!this.game.music) {
+            return;
+        }
+
+        if (CHAT_SONG_SELECTION || this._displayIndex == this.index) {
             if (this.game.canStart &&
                 Instance.GetGameTime() - this._lastChangeTime > 1.0 &&
                 !this._previewStarted
             ) {
                 this._previewStarted = true;
-                this._preview = await createSoundEvent(this.game.music.sndEvent);
-                this._preview.play();
+                const revision = this.previewRevision;
+                const preview = await createSoundEvent(this.game.music.sndEvent);
+                if (revision !== this.previewRevision || !this.game.canStart) {
+                    preview.kill();
+                    return;
+                }
+                this._preview = preview;
+                preview.play();
             }
 
             return;

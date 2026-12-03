@@ -2,6 +2,7 @@ import { Instance } from "cs_script/point_script";
 import { HachimiGame } from "./hachimi";
 import { C, JudgeOpt, Opt } from "./constants";
 import { AlterPlayerSave } from "./player_save";
+import { CHAT_SONG_SELECTION } from "./song_list";
 
 function onSongItemHit(index: number) {
     return () => {
@@ -56,6 +57,14 @@ function judgeOffsetAdd(num: number) {
 
 export function initButtonActions() {
     for (let i = 0; i < 12; i++) {
+        if (CHAT_SONG_SELECTION) {
+            Instance.EntFireAtName({ name: `song_item_${i}`, input: "TurnOff" });
+            Instance.EntFireAtName({ name: `song_item_${i}`, input: "DisableCollision" });
+            Instance.EntFireAtName({ name: `song_text_${i}`, input: "Disable" });
+            Instance.EntFireAtName({ name: `song_chart_${i}`, input: "Disable" });
+            continue;
+        }
+
         const item = Instance.FindEntityByName(`song_item_${i}`);
         if (!item) {
             continue;

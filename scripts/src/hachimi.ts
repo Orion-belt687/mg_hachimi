@@ -5,7 +5,7 @@ import { SoundEffect, createSoundEvent } from "./utils/sound";
 import { JudgeTipController } from "./judge_tip_controller";
 import { HitmarkerController } from "./hitmarker_controller";
 import { Frame, JUDGE_POINT, Note, NotePool } from "../src/note";
-import { SongList } from "./song_list";
+import { CHAT_SONG_SELECTION, SongList } from "./song_list";
 import { delay, delaySec, nextTick } from "./utils/scheduler";
 import { AlterPlayerSave, GetPlayerSave } from "./player_save";
 
@@ -16,6 +16,7 @@ function prependSpace(value: { toString: () => string }, count: number = 12) {
 export class HachimiGame {
     static instance: HachimiGame | undefined = undefined;
     static init() {
+        this.instance?.songList.stopPreview();
         return this.instance = new HachimiGame();
     }
 
@@ -426,12 +427,13 @@ export class HachimiGame {
         })
 
         Instance.ServerCommand("exec music_list.cfg");
-        this.updateText();
-        this.updateMusic();
-        this.clearStatus();
+        if (this.music) {
+            this.updateMusic();
+            this.clearStatus();
+        }
 
         this.canStart = true;
-        Instance.ServerCommand("say Ready");
+        Instance.ServerCommand(CHAT_SONG_SELECTION ? 'say "[Hachimi] !songs 查看曲库，!song 编号 选曲"' : "say Ready");
     }
 
     get time() {
@@ -612,7 +614,7 @@ export class HachimiGame {
     }
 
     async start() {
-        if (!this.postInited) {
+        if (!this.postInited || !this.music) {
             Instance.ServerCommand("say Not ready yet.");
             return;
         }
