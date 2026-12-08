@@ -2,9 +2,6 @@ import { Entity, Instance } from "cs_script/point_script";
 import { Ang, Col, Vec } from "./type_helper";
 import { nextTick } from "./scheduler";
 
-// requires sv_cheats 1
-Instance.ServerCommand("sv_cheats 1");
-
 let tmpIndex = 0;
 const createdEntites: Entity[] = [];
 
@@ -43,8 +40,8 @@ export async function createEntity<T extends Entity>(
 }
 
 export async function removeAllEntities() {
-    for (const ent of createdEntites) {
-        if (ent.IsAlive())
+    for (const ent of createdEntites.splice(0)) {
+        if (ent.IsValid())
             ent.Kill();
     }
 }

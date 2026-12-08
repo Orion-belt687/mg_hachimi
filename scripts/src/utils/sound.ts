@@ -18,15 +18,21 @@ export async function createSoundEvent(soundName: string, startOnSpawn: boolean 
 
     const se = {
         play: () => {
-            Instance.EntFireAtTarget({ target, input: "StartSound" });
+            if (target.IsValid()) {
+                Instance.EntFireAtTarget({ target, input: "StartSound" });
+            }
         },
         stop: () => {
-            Instance.EntFireAtTarget({ target, input: "StopSound" });
+            if (target.IsValid()) {
+                Instance.EntFireAtTarget({ target, input: "StopSound" });
+            }
         },
         kill: () => {
-            Instance.EntFireAtTarget({ target, input: "StopSound" });
-            target.Kill();
             sounds.delete(index);
+            if (target.IsValid()) {
+                Instance.EntFireAtTarget({ target, input: "StopSound" });
+                target.Kill();
+            }
         },
     };
 
@@ -40,6 +46,6 @@ export async function createSoundEvent(soundName: string, startOnSpawn: boolean 
 
 export function stopAllSound() {
     sounds.forEach(v => {
-        v.stop();
+        v.kill();
     });
 }

@@ -1,5 +1,4 @@
-import { BaseModelEntity, Entity, Instance } from "cs_script/point_script";
-import { C } from "./constants";
+import { BaseModelEntity, Instance } from "cs_script/point_script";
 import { createEntity } from "./utils/entity";
 import { Vec } from "./utils/type_helper";
 
@@ -17,73 +16,60 @@ const LEFT_LANE = 896;
 const SPACE = 64;
 export const JUDGE_POINT = 0.93;
 
-let lastTargetName: string = '';
-function setAnimgraphParam(targetname: string, paramName: string, param: number | boolean | string) {
-    if (targetname != lastTargetName) {
-        Instance.EntFireAtName({
-            name: "pulseent",
-            input: "SetTarget",
-            value: targetname
-        });
-        lastTargetName = targetname;
-    }
-
-    Instance.EntFireAtName({
-        name: "pulseent",
-        input: `Set${paramName}`,
-        value: param,
-    });
-}
+// Displacement of tag_target between the two compiled maodie_target_path frames.
+const NOTE_TRAVEL = new Vec(0, -1351.6422, -418.3654);
+const NOTE_DOWN = "hachimi_note_down";
+const NOTE_UP = "hachimi_note_up";
+const NOTE_PARKING_POSITION = new Vec(1000, 9999, -100);
+const NOTE_ANGLES = { pitch: 0, yaw: 0, roll: 0 };
 
 export class Note {
     _body: BaseModelEntity = null!;
     _head: BaseModelEntity = null!;
     _blocker: BaseModelEntity = null!;
+    private parts: BaseModelEntity[] = [];
     targetPos: Vec = Vec.zero();
 
     async init(id: number) {
         const targetname = "mt_" + id
         const targetname_head = "mt_h_" + id;
         const targetname_blocker = "mt_bl_" + id;
+        const animatedPart = {
+            origin: NOTE_PARKING_POSITION,
+            solid: 6,
+            spawnflags: 256, // prop_dynamic: start with collision disabled
+            use_animgraph: false,
+            AnimateOnServer: true,
+            StartingAnim: NOTE_DOWN,
+            IdleAnim: NOTE_DOWN,
+            IdleAnimationLoopMode: "ANIM_LOOP_MODE_LOOPING",
+        };
 
         [this._body, this._head, this._blocker] = await Promise.all([
             createEntity<BaseModelEntity>(targetname, "prop_dynamic", {
-                origin: new Vec(1000, 9999, -100),
-                model: 'models/maodie_target.vmdl',
-                solid: 6,
+                model: 'models/hachimi_maodie_native.vmdl',
+                ...animatedPart,
             }),
             createEntity<BaseModelEntity>(targetname_head, "prop_dynamic", {
-                origin: new Vec(1000, 9999, -100),
-                model: 'models/maodie_target_head.vmdl',
-                solid: 6,
+                model: 'models/hachimi_maodie_native_head.vmdl',
+                ...animatedPart,
             }),
             createEntity<BaseModelEntity>(targetname_blocker, "prop_dynamic", {
-                origin: new Vec(1000, 9999, -100),
-                model: 'models/maodie_target_bullet_blocker.vmdl',
-                solid: 6,
+                model: 'models/hachimi_maodie_native_blocker.vmdl',
+                ...animatedPart,
             }),
         ]);
 
 
-        this._head.SetParent(this._body);
-        this._blocker.SetParent(this._body);
-
-        Instance.EntFireAtTarget({
-            target: this._head,
-            input: 'SetParentAttachment',
-            value: 'target',
-        });
-
-        Instance.EntFireAtTarget({
-            target: this._blocker,
-            input: 'SetParentAttachment',
-            value: 'target',
-        });
+        // All three models use the same rig and a common world transform.
+        this.parts = [this._body, this._head, this._blocker];
+        this.hide();
 
         Instance.ConnectOutput(this._head, "OnTakeDamage", () => this._cb ? this._cb(0) : undefined);
         Instance.ConnectOutput(this._body, "OnTakeDamage", () => this._cb ? this._cb(1) : undefined);
     }
 
+    private visible = false;
     private _up = false;
     get up() {
         return this._up;
@@ -94,8 +80,19 @@ export class Note {
             return;
         }
 
-        setAnimgraphParam(this._body.GetEntityName(), "IsUp", value);
         this._up = value;
+        this.setPose(value ? NOTE_UP : "hachimi_note_folded", value ? "maodie_flipup" : "hachimi_note_fold");
+    }
+
+    private setPose(idle: string, sequence?: string) {
+        for (const target of this.parts) {
+            Instance.EntFireAtTarget({ target, input: "SetIdleAnimationLooping", value: idle });
+            Instance.EntFireAtTarget({
+                target,
+                input: sequence ? "SetAnimationNotLooping" : "SetAnimationLooping",
+                value: sequence ?? idle,
+            });
+        }
     }
 
     private _positon = 0.0;
@@ -104,12 +101,27 @@ export class Note {
     }
 
     set positon(value: number) {
-        if (Math.abs(value - this._positon) < 0.001) {
+        if (!Number.isFinite(value)) {
             return;
         }
+        const position = Math.min(1, Math.max(0, value));
+        if (position === this._positon || (position > 0 && position < 1 && Math.abs(position - this._positon) < 0.001)) {
+            return;
+        }
+        this._positon = position;
+        if (this.visible) {
+            this.moveToProgress();
+        }
+    }
 
-        setAnimgraphParam(this._body.GetEntityName(), "Position", value);
-        this._positon = value;
+    private moveToProgress() {
+        this.moveParts(this.targetPos.add(NOTE_TRAVEL.mul(this._positon)));
+    }
+
+    private moveParts(position: Vec) {
+        for (const part of this.parts) {
+            part.Teleport({ position, angles: NOTE_ANGLES });
+        }
     }
 
     set bodygroup(value: number) {
@@ -129,8 +141,9 @@ export class Note {
     _frame = -1;
 
     reset() {
-        this.up = false;
+        this._up = false;
         this.positon = 0;
+        this.setPose(NOTE_DOWN);
         this.bodygroup = 0;
         this._cb = undefined;
 
@@ -139,47 +152,21 @@ export class Note {
     }
 
     hide() {
-        Instance.EntFireAtTarget({
-            target: this._body,
-            input: "SetScale",
-            value: "0",
-        });
-        Instance.EntFireAtTarget({
-            target: this._head,
-            input: "SetScale",
-            value: "0",
-        });
-        Instance.EntFireAtTarget({
-            target: this._blocker,
-            input: "SetScale",
-            value: "0",
-        });
-        
-        this._body.Teleport({
-            position: Vec.zero(),
-        });
+        this.visible = false;
+        for (const target of this.parts) {
+            Instance.EntFireAtTarget({ target, input: "DisableCollision" });
+            Instance.EntFireAtTarget({ target, input: "TurnOff" });
+        }
+        this.moveParts(NOTE_PARKING_POSITION);
     }
 
     show() {
-        Instance.EntFireAtTarget({
-            target: this._body,
-            input: "SetScale",
-            value: "1",
-        });
-        Instance.EntFireAtTarget({
-            target: this._head,
-            input: "SetScale",
-            value: "1",
-        });
-        Instance.EntFireAtTarget({
-            target: this._blocker,
-            input: "SetScale",
-            value: "1",
-        });
-
-        this._body.Teleport({
-            position: this.targetPos,
-        });
+        this.visible = true;
+        this.moveToProgress();
+        for (const target of this.parts) {
+            Instance.EntFireAtTarget({ target, input: "TurnOn" });
+            Instance.EntFireAtTarget({ target, input: "EnableCollision" });
+        }
     }
 
     addFrame(keyframe: Frame) {
@@ -211,7 +198,7 @@ export class Note {
 
             const nextframe = this._keyframes
                 .slice(i + 1)
-                .find(f => f.progress);
+                .find(f => f.progress !== undefined);
 
             // if next frame not exists then use progress from last frame 
             if (!nextframe) {
@@ -219,7 +206,8 @@ export class Note {
                 continue;
             }
 
-            const ratio = (frame.time - lastProgressFrame.time) / (nextframe.time - lastProgressFrame.time);
+            const duration = nextframe.time - lastProgressFrame.time;
+            const ratio = duration === 0 ? 0 : (frame.time - lastProgressFrame.time) / duration;
             const additive = (nextframe.progress! - lastProgressFrame.progress!) * ratio;
             frame.progress = lastProgressFrame.progress! + additive;
 

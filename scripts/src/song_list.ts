@@ -5,15 +5,17 @@ import { createSoundEvent, SoundEffect } from "./utils/sound";
 import { GetPlayerSave } from "./player_save";
 import { C } from "./constants";
 
-export const CHAT_SONG_SELECTION = true;
+const PANEL_POSE_STEPS = 96;
 
 export class SongList {
     COUNT = 12;
 
     index: number = 0;
 
-    _displayIndex: number = -999;
-    _lastDisplayIndex: number = -999;
+    _displayIndex = 0;
+    _lastDisplayIndex = 0;
+    private layoutReady = false;
+    private readonly itemPoses: number[] = [];
 
     targetArray = charts;
 
@@ -27,23 +29,20 @@ export class SongList {
     constructor(
         private readonly game: HachimiGame
     ) {
-        if (!CHAT_SONG_SELECTION) {
-            createSoundEvent("effect.music_list_scoll")
-                .then(v => this._se = v);
-        }
-
+        createSoundEvent("effect.music_list_scoll")
+            .then(v => this._se = v);
     }
 
     private setItemProgress(index: number, progress: number) {
+        const frame = Math.round(progress * PANEL_POSE_STEPS);
+        if (this.itemPoses[index] === frame) {
+            return;
+        }
+        this.itemPoses[index] = frame;
         Instance.EntFireAtName({
-            name: 'pulseent',
-            input: "SetSongItem",
-            value: `song_item_${index}`
-        });
-        Instance.EntFireAtName({
-            name: "pulseent",
-            input: 'SetSongItemProgress',
-            value: progress
+            name: "song_item_" + index,
+            input: "SetAnimationLooping",
+            value: "hachimi_panel_pose_" + frame,
         });
     }
 
@@ -107,13 +106,14 @@ export class SongList {
         return this.mod(this._lastDisplayIndex, this.targetArray.length);
     }
 
-    setIndex(targetReal: number) {
+    setIndex(targetReal: number, immediate = false) {
         const total = this.targetArray.length;
         if (!Number.isInteger(targetReal) || targetReal < 0 || targetReal >= total) {
             return;
         }
 
-        if (CHAT_SONG_SELECTION) {
+        if (!this.layoutReady || immediate) {
+            this.layoutReady = true;
             this.stopPreview();
             this._previewStarted = false;
             this._lastChangeTime = Instance.GetGameTime();
@@ -121,6 +121,7 @@ export class SongList {
             this.game.musicIndex = targetReal;
             this.game.updateMusic();
             this.updateSavedDataText();
+            this.renderItems();
             return;
         }
 
@@ -142,6 +143,12 @@ export class SongList {
             this._preview.kill();
             this._preview = undefined;
         }
+    }
+
+    refreshDisplay() {
+        this.itemPoses.length = 0;
+        this.updateSavedDataText();
+        this.renderItems();
     }
 
     updateSavedDataText() {
@@ -199,7 +206,11 @@ export class SongList {
             return;
         }
 
-        if (CHAT_SONG_SELECTION || this._displayIndex == this.index) {
+        if (!this.layoutReady) {
+            this.setIndex(this.game.musicIndex, true);
+        }
+
+        if (this._displayIndex === this.index) {
             if (this.game.canStart &&
                 Instance.GetGameTime() - this._lastChangeTime > 1.0 &&
                 !this._previewStarted
@@ -239,9 +250,12 @@ export class SongList {
             this.game.updateMusic();
 
             this._lastChangeTime = Instance.GetGameTime();
-            Instance.ServerCommand("say " + this.game.music.name);
         }
 
+        this.renderItems();
+    }
+
+    private renderItems() {
         for (let i = 0; i < this.COUNT; i++) {
             const index = this.calcIndexForItem(i);
 

@@ -5,7 +5,7 @@ import { SoundEffect, createSoundEvent } from "./utils/sound";
 import { JudgeTipController } from "./judge_tip_controller";
 import { HitmarkerController } from "./hitmarker_controller";
 import { Frame, JUDGE_POINT, Note, NotePool } from "../src/note";
-import { CHAT_SONG_SELECTION, SongList } from "./song_list";
+import { SongList } from "./song_list";
 import { delay, delaySec, nextTick } from "./utils/scheduler";
 import { AlterPlayerSave, GetPlayerSave } from "./player_save";
 
@@ -16,7 +16,13 @@ function prependSpace(value: { toString: () => string }, count: number = 12) {
 export class HachimiGame {
     static instance: HachimiGame | undefined = undefined;
     static init() {
-        this.instance?.songList.stopPreview();
+        const previous = this.instance;
+        if (previous) {
+            previous.hardStopped = true;
+            previous.musicStopped = true;
+            previous.songList.stopPreview();
+            previous._soundPlayer?.kill();
+        }
         return this.instance = new HachimiGame();
     }
 
@@ -355,6 +361,7 @@ export class HachimiGame {
     killedObjects: { index: number, where: number, note: Note }[] = [];
     lastNoteTimes = new Map<number, number>();
     noteObjs: Note[] = [];
+    private progressBarPose = -1;
 
     lastTime = 0;
 
@@ -426,14 +433,8 @@ export class HachimiGame {
             ] = values;
         })
 
-        Instance.ServerCommand("exec music_list.cfg");
-        if (this.music) {
-            this.updateMusic();
-            this.clearStatus();
-        }
-
         this.canStart = true;
-        Instance.ServerCommand(CHAT_SONG_SELECTION ? 'say "[Hachimi] !songs 查看曲库，!song 编号 选曲"' : "say Ready");
+        Instance.Msg("[Hachimi] !songs 查看曲库，!song 编号 选曲");
     }
 
     get time() {
@@ -447,7 +448,12 @@ export class HachimiGame {
             return;
         }
 
+        const roundFrames = this._noteFrames;
         const note = await this._pool.rent(spawnPoint);
+        if (this.musicStopped || this._noteFrames !== roundFrames) {
+            this._pool.returnNote(note);
+            return;
+        }
 
         frames.forEach(f => note.addFrame(f));
         note.setupFrames();
@@ -509,7 +515,11 @@ export class HachimiGame {
     onTick() {
         this.processKilledTargets();
 
-        this.noteObjs.forEach(v => v.onTick(this.time));
+        const time = this.time;
+        // Judging a note can remove it while its frames are running.
+        for (const note of [...this.noteObjs]) {
+            note.onTick(time);
+        }
         this.judgeTipControllers.forEach(v => v.onTick());
         this.hitmarkerController.onTick();
         this.headshotHitmarkerController.onTick();
@@ -540,7 +550,7 @@ export class HachimiGame {
                 break;
             }
 
-            this.spawnMaodie(noteData.LaneId, i, note.frames);
+            this.spawnMaodie(noteData.LaneId, note.note, note.frames);
             this.lastNoteIndex++;
         }
 
@@ -584,8 +594,10 @@ export class HachimiGame {
 
             this.noteObjs.forEach(v => this._pool.returnNote(v));
             this.noteObjs = [];
+            this.killedObjects = [];
 
             this.hardStopped = true;
+            this.setProgressBar(0);
         }
 
         this.musicStopped = true;
@@ -675,7 +687,12 @@ export class HachimiGame {
 
         await nextTick();
 
-        this._soundPlayer = await createSoundEvent(this.musicSndEvent);
+        const soundPlayer = await createSoundEvent(this.musicSndEvent);
+        if (HachimiGame.instance !== this) {
+            soundPlayer.kill();
+            return;
+        }
+        this._soundPlayer = soundPlayer;
         this.musicStartTime = Instance.GetGameTime() + blankTime;
         this.musicStopped = false;
         this.musicStarted = false;
@@ -725,6 +742,10 @@ export class HachimiGame {
     }
 
     processKilledTarget({ index, where, note: noteObj }: { index: number, where: number, note: Note }) {
+        const noteIndex = this.noteObjs.indexOf(noteObj);
+        if (noteIndex === -1) {
+            return false;
+        }
         const note = this.notes[index];
         const lastNoteTime = this.lastNoteTimes.get(index);
 
@@ -816,23 +837,19 @@ export class HachimiGame {
             this.judgeTipControllers[note.LaneId].setText(`${C.JUDGE_TO_TEXT[judgement]}`);
         }
 
-        this.updateText();
-
         noteObj.bodygroup = 1;
         noteObj.up = false;
         noteObj.onhit = undefined;
         noteObj.clearFrames();
 
-        const noteIndex = this.noteObjs.indexOf(noteObj);
-        if (noteIndex != -1) {
-            this.noteObjs.splice(noteIndex, 1);
-        }
+        this.noteObjs.splice(noteIndex, 1);
 
         delaySec(C.WAIT_TIME).then(() => {
             this._pool.returnNote(noteObj);
         });
 
         this.noteProgress++;
+        this.updateText();
 
         if (judgement > 2) {
             return false;
@@ -933,12 +950,32 @@ export class HachimiGame {
             value: status.join('\n'),
         });
 
-        const progress = (this.noteProgress + 1) / this.music.chart.NoteDataList.length;
+        const noteCount = this.music.chart.NoteDataList.length;
+        this.setProgressBar(noteCount > 0 ? this.noteProgress / noteCount : 0);
+    }
+
+    private setProgressBar(progress: number) {
+        const pose = Math.floor(Math.min(1, Math.max(0, progress)) * 100);
+        if (pose === this.progressBarPose) {
+            return;
+        }
+        this.progressBarPose = pose;
+        const sequence = `hachimi_progress_pose_${pose}`;
         Instance.EntFireAtName({
-            name: "pulseent",
-            input: "SetProgressBar",
-            value: progress,
+            name: "progress_bar",
+            input: "SetAnimationLooping",
+            value: sequence,
         });
+    }
+
+    refreshDisplay() {
+        this.updateOptionTexts();
+        if (this.music) {
+            this.progressBarPose = -1;
+            this.updateMusic();
+            this.updateText();
+            this.songList.refreshDisplay();
+        }
     }
 
     updateMusic() {

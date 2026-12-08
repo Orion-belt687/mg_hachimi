@@ -1,8 +1,7 @@
-import { Instance } from "cs_script/point_script";
+import { Instance, type Entity } from "cs_script/point_script";
 import { HachimiGame } from "./hachimi";
 import { C, JudgeOpt, Opt } from "./constants";
 import { AlterPlayerSave } from "./player_save";
-import { CHAT_SONG_SELECTION } from "./song_list";
 
 function onSongItemHit(index: number) {
     return () => {
@@ -55,25 +54,24 @@ function judgeOffsetAdd(num: number) {
     inst.updateOptionTexts();
 }
 
-export function initButtonActions() {
+const boundSongItems: Entity[] = [];
+
+export function bindSongItems() {
     for (let i = 0; i < 12; i++) {
-        if (CHAT_SONG_SELECTION) {
-            Instance.EntFireAtName({ name: `song_item_${i}`, input: "TurnOff" });
-            Instance.EntFireAtName({ name: `song_item_${i}`, input: "DisableCollision" });
-            Instance.EntFireAtName({ name: `song_text_${i}`, input: "Disable" });
-            Instance.EntFireAtName({ name: `song_chart_${i}`, input: "Disable" });
+        if (boundSongItems[i]?.IsValid()) {
             continue;
         }
-
         const item = Instance.FindEntityByName(`song_item_${i}`);
         if (!item) {
             continue;
         }
 
-        Instance.ConnectOutput(item, "Use", onSongItemHit(i));
         Instance.ConnectOutput(item, "OnTakeDamage", onSongItemHit(i));
+        boundSongItems[i] = item;
     }
+}
 
+export function initButtonActions() {
     Instance.OnScriptInput("ToggleWeaponSpread", () => {
         const ctx = AlterPlayerSave(s => s.weaponSpread = !s.weaponSpread);
 

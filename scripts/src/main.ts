@@ -1,15 +1,15 @@
 import { Instance } from "cs_script/point_script";
-import { delay, nextTick, scheduleTick, tickCallback } from "./utils/scheduler";
+import { delay, nextTick, tickCallback } from "./utils/scheduler";
 import { charts, hashChart, hashToMusic, Music } from "./musics";
-import { initButtonActions } from "./button_actions";
+import { bindSongItems, initButtonActions } from "./button_actions";
 import { checkTime } from "./cheat_detection";
 import { removeAllEntities } from "./utils/entity";
 import { HachimiGame } from "./hachimi";
 import { stopAllSound } from "./utils/sound";
 import { Vec } from "./utils/type_helper";
 import { GetPlayerSave, LoadOrCreatePlayerSave } from "./player_save";
-import { handleSongChat } from "./song_chat";
-import { CHAT_SONG_SELECTION } from "./song_list";
+import { handleSongChat, showSongChatHint } from "./song_chat";
+import bundledChartInstructions from "virtual:hachimi-charts";
 
 let scrInsConnection: undefined | number = undefined;
 let reloaded = false;
@@ -17,6 +17,7 @@ let reloaded = false;
 let offset = 0;
 let index = 0;
 let currentMusic: Music = null!;
+const CHART_CFG_PREFIX = "maps/mg_hachimi_charts/_m_";
 
 const instructions: Record<string, (param: string) => void> = {
     Begin: () => {
@@ -47,20 +48,24 @@ const instructions: Record<string, (param: string) => void> = {
 
         Instance.Msg(`Add Music: ${currentMusic.name} ${currentMusic.charter}, Note count: ${currentMusic.chart.NoteDataList.length}`);
 
-        let index = charts.findIndex(v => v.name == currentMusic.name && v.charter == currentMusic.charter);
-        if (index > 0) {
-            charts[index] = currentMusic;
+        const existingIndex = charts.findIndex(v => v.name == currentMusic.name && v.charter == currentMusic.charter);
+        if (existingIndex >= 0) {
+            charts[existingIndex] = currentMusic;
         } else {
             charts.push(currentMusic);
-            index = charts.length;
         }
 
         charts.sort((a, b) => a.sort - b.sort);
         hashToMusic[currentMusic.hash] = currentMusic;
+        const game = HachimiGame.instance;
+        if (game?.musicStopped && game.canStart &&
+            (charts.length === 1 || charts[GetPlayerSave().selectedMusicIndex] === currentMusic)) {
+            restoreSongSelection(game);
+        }
     },
     Next: async () => {
         await nextTick();
-        Instance.ServerCommand(`exec _m_${++index}`);
+        Instance.ServerCommand(`exec ${CHART_CFG_PREFIX}${++index}`);
     },
     SetName: (name) => {
         currentMusic.name = name;
@@ -100,6 +105,17 @@ const instructions: Record<string, (param: string) => void> = {
     },
 };
 
+function handleChartInstruction(value: string) {
+    const separator = value.indexOf("|");
+    const action = separator === -1 ? value : value.slice(0, separator);
+    const handler = Object.hasOwn(instructions, action) ? instructions[action] : undefined;
+    if (handler) {
+        handler(separator === -1 ? "" : value.slice(separator + 1));
+    } else {
+        Instance.Msg(`unknown action ${action}`);
+    }
+}
+
 let superJumpEnabled = false;
 async function enableSuperJump() {
     if (superJumpEnabled) {
@@ -119,73 +135,99 @@ async function enableSuperJump() {
     });
 }
 
+function restoreSongSelection(game: HachimiGame) {
+    if (!charts.length) {
+        return;
+    }
+    const saved = GetPlayerSave().selectedMusicIndex;
+    const index = Number.isInteger(saved) && charts[saved] ? saved : 0;
+    game.songList.setIndex(index, true);
+    game.clearStatus();
+}
+
+function armThink() {
+    Instance.SetNextThink(Instance.GetGameTime() + 1.0 / 64);
+}
+
+function beginRound() {
+    if (HachimiGame.instance) {
+        stopAllSound();
+        removeAllEntities();
+    }
+    const inst = HachimiGame.init();
+    const save = GetPlayerSave();
+    Instance.ServerCommand("weapon_accuracy_nospread " + (save.weaponSpread ? '0' : '1'));
+    inst.trackTime = save.trackTime;
+    inst.judgeOffset = save.judgeOffset;
+    inst.judgeOption = save.judgeOption;
+    inst.option = save.chartOption;
+    inst.hitmarker = save.hitmarker;
+    bindSongItems();
+    restoreSongSelection(inst);
+    inst.refreshDisplay();
+    Instance.Msg(`[Hachimi] Round ready | charts=${charts.length}`);
+    return inst;
+}
+
 function main() {
+    // The map already needs cheats to spawn its gameplay entities.
+    Instance.ServerCommand("sv_cheats 1");
+    Instance.ServerCommand("r_csgo_render_decals 0");
+    Instance.OnPlayerActivate(({ player }) => {
+        Instance.ClientCommand(player.GetPlayerSlot(), "r_csgo_render_decals 0");
+    });
+
     Instance.ServerCommand("mp_maxmoney 90000");
     Instance.ServerCommand("mp_buytime 65535");
 
     const pulseent = Instance.FindEntityByName("pulseent");
-    if (!pulseent) {
-        return;
-    }
-
-    scrInsConnection = Instance.ConnectOutput(pulseent, "Instruction", ({ value }) => {
-        if (reloaded) {
-            return;
-        }
-
-        const [action, params] = (<string>value).split('|');
-
-        if (action! in instructions) {
-            instructions[action!]!(params!);
-            return;
-        }
-
-        Instance.Msg(`unknown action ${action}`);
-    });
-
-    LoadOrCreatePlayerSave();
-
-    Instance.SetThink(() => {
-        tickCallback();
-        Instance.SetNextThink(Instance.GetGameTime() + 1.0 / 64);
-    });
-
-    Instance.SetNextThink(Instance.GetGameTime() + 1.0 / 64);
-    Instance.ServerCommand(`exec _m_0`);
-
-    Instance.OnRoundStart(() => {
-        initButtonActions();
-        const inst = HachimiGame.init();
-        const playerSave = GetPlayerSave();
-
-        if (playerSave.weaponSpread) {
-            Instance.ServerCommand("weapon_accuracy_nospread 0");
-        } else {
-            Instance.ServerCommand("weapon_accuracy_nospread 1");
-        }
-
-        scheduleTick(() => {
-            if (HachimiGame.instance === inst) {
-                void inst.songList.onTick();
-                inst.onTick();
+    if (pulseent) {
+        scrInsConnection = Instance.ConnectOutput(pulseent, "Instruction", ({ value }) => {
+            if (!reloaded && typeof value === "string") {
+                handleChartInstruction(value);
             }
         });
+    }
 
-        inst.trackTime = playerSave.trackTime;
-        inst.judgeOffset = playerSave.judgeOffset;
-        inst.judgeOption = playerSave.judgeOption;
-        inst.option = playerSave.chartOption;
-        inst.hitmarker = playerSave.hitmarker;
+    LoadOrCreatePlayerSave();
+    if (charts.length === 0) {
+        bundledChartInstructions.forEach(handleChartInstruction);
+    }
+    Instance.Msg(`[Hachimi] Bundled charts ready | charts=${charts.length}`);
+    initButtonActions();
 
-        inst.updateOptionTexts();
-
-        if (playerSave.selectedMusicIndex >= 0 && playerSave.selectedMusicIndex < charts.length) {
-            inst.songList.setIndex(playerSave.selectedMusicIndex);
-            inst.clearStatus();
-        }
+    Instance.SetThink(() => {
+        armThink();
+        tickCallback();
+        HachimiGame.instance?.onTick();
     });
 
+    armThink();
+
+    Instance.OnRoundStart(() => {
+        armThink();
+        beginRound();
+    });
+
+    let displayRefreshQueued = false;
+    const playersShownChatHint = new Set<number>();
+    Instance.OnPlayerDisconnect(({ playerSlot }) => {
+        playersShownChatHint.delete(playerSlot);
+    });
     Instance.OnPlayerReset(({ player }) => {
+        armThink();
+        if (!displayRefreshQueued) {
+            displayRefreshQueued = true;
+            void nextTick().then(() => {
+                displayRefreshQueued = false;
+                if (!HachimiGame.instance) {
+                    beginRound();
+                    return;
+                }
+                bindSongItems();
+                HachimiGame.instance.refreshDisplay();
+            });
+        }
         player.SetArmor(100);
         Instance.EntFireAtName({
             name: "money",
@@ -195,15 +237,20 @@ function main() {
 
         const controller = player.GetPlayerController();
         if (controller) {
-            Instance.ClientCommand(controller.GetPlayerSlot(), "gpu_mem_level 2");
+            const slot = controller.GetPlayerSlot();
+            if (!playersShownChatHint.has(slot)) {
+                playersShownChatHint.add(slot);
+                showSongChatHint();
+            }
+            Instance.ClientCommand(slot, "gpu_mem_level 2");
         }
     });
 
 
-    Instance.OnPlayerChat(({ player, text }) => {
+    Instance.OnPlayerChat(({ text }) => {
         if (text === "jump") {
             enableSuperJump();
-        } else if (CHAT_SONG_SELECTION && player) {
+        } else {
             handleSongChat(text);
         }
     });
