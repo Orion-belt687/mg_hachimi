@@ -3,6 +3,7 @@
 	"music.manbo_namie_sometimes_hachimi" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/manbo_namie_sometimes_hachimi.vsnd"
@@ -11,6 +12,7 @@
 	"music.oiiaioiiiiai" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/oiiaioiiiiai.vsnd"
@@ -19,6 +21,7 @@
 	"music.hachimi_winter" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 1.0
 		vsnd_files = "sounds/songs/hachimi_winter.vsnd"
@@ -27,6 +30,7 @@
 	"music.haxuedamaoxian" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/haxuedamaoxian.vsnd"
@@ -35,6 +39,7 @@
 	"music.eraby_e_connec_10n_otto" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/eraby_e_connec_10n_otto.vsnd"
@@ -43,6 +48,7 @@
 	"music.jumping_hachimi" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/jumping_hachimi.vsnd"
@@ -51,6 +57,7 @@
 	"music.hachimi_proi_proi" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/hachimi_proi_proi.vsnd"
@@ -59,6 +66,7 @@
 	"music.more_jump_more" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/more_jump_more.vsnd"
@@ -67,6 +75,7 @@
 	"music.dashchimi" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/dashchimi.vsnd"
@@ -75,6 +84,7 @@
 	"music.miracle_5ympho_x" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/miracle_5ympho_x.vsnd"
@@ -83,6 +93,7 @@
 	"music.hachi_midnight_city" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/hachi_midnight_city.vsnd"
@@ -91,6 +102,7 @@
 	"music.hachimi_overdose" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/hachimi_overdose.vsnd"
@@ -99,6 +111,7 @@
 	"music.halian" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 1.0
 		vsnd_files = "sounds/songs/halian.vsnd"
@@ -107,6 +120,7 @@
 	"music.incat" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/incat.vsnd"
@@ -115,6 +129,7 @@
 	"music.135s_of_manbo" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/135s_of_manbo.vsnd"
@@ -123,6 +138,7 @@
 	"music.space_manbo" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 1.0
 		vsnd_files = "sounds/songs/space_manbo.vsnd"
@@ -131,6 +147,7 @@
 	"music.manbo_no_more" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 1.0
 		vsnd_files = "sounds/songs/manbo_no_more_cut.vsnd"
@@ -139,6 +156,7 @@
 	"music.huoquanjia" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/huoquanjia.vsnd"
@@ -147,6 +165,7 @@
 	"music.chouxiang" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/ChouXiang.vsnd"
@@ -155,6 +174,7 @@
 	"music.hachi_xiang" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/hachi_xiang.vsnd"
@@ -163,6 +183,7 @@
 	"music.the_feeling" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/the_feeling.vsnd"
@@ -171,6 +192,7 @@
 	"music.otto_haruhikage" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 1.0
 		vsnd_files = "sounds/songs/otto_haruhikage.vsnd"
@@ -179,6 +201,7 @@
 	"music.manbo_your_body" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/manbo_your_body.vsnd"
@@ -187,6 +210,7 @@
 	"music.hachimi_new_rules" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/hachimi_new_rules.vsnd"
@@ -195,6 +219,7 @@
 	"music.under_hachimi_lights" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/under_hachimi_lights.vsnd"
@@ -203,6 +228,7 @@
 	"music.manbo_times" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/manbo_times.vsnd"
@@ -211,6 +237,7 @@
 	"music.lag_chimi" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.9
 		vsnd_files = "sounds/songs/lag_chimi.vsnd"
@@ -219,6 +246,7 @@
 	"music.love_kills_hachimi_pure" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/love_kills_hachimi_pure.vsnd"
@@ -227,6 +255,7 @@
 	"music.love_kills_hachimi" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/love_kills_hachimi.vsnd"
@@ -235,6 +264,7 @@
 	"music.other_side_mambo" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/other_side_mambo.vsnd"
@@ -243,6 +273,7 @@
 	"music.vacuum_hachimi" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/vacuum_hachimi.vsnd"
@@ -251,6 +282,7 @@
 	"music.0xM00NL1GH7" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 1.0
 		vsnd_files = "sounds/songs/0xM00NL1GH7.vsnd"
@@ -259,6 +291,7 @@
 	"music.hachimi_tiancai" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.9
 		vsnd_files = "sounds/songs/hachimi_tiancai.vsnd"
@@ -267,6 +300,7 @@
 	"music.disassembly_required" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/disassembly_required.vsnd"
@@ -275,6 +309,7 @@
 	"music.hachimi_potion" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/hachimi_potion.vsnd"
@@ -283,6 +318,7 @@
 	"music.advance_hachimi" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/advance_hachimi.vsnd"
@@ -291,6 +327,7 @@
 	"music.cherry_chimi" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/cherry_chimi.vsnd"
@@ -299,6 +336,7 @@
 	"music.despamanbo" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/despamanbo.vsnd"
@@ -307,6 +345,7 @@
 	"music.green_is_the_mountain_hachimi" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/green_is_the_mountain_hachimi.vsnd"
@@ -315,6 +354,7 @@
 	"music.IZANA_hachimi" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/IZANA_hachimi.vsnd"
@@ -323,6 +363,7 @@
 	"music.mambo_mianWoCuoTuoKu" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/mambo_mianWoCuoTuoKu.vsnd"
@@ -331,6 +372,7 @@
 	"music.mambo_thud" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/mambo_thud.vsnd"
@@ -339,6 +381,7 @@
 	"music.manbol" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/manbol.vsnd"
@@ -347,6 +390,7 @@
 	"music.overkill_hachimi" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/overkill_hachimi.vsnd"
@@ -355,6 +399,7 @@
 	"music.as_the_chimi_say" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/as_the_chimi_say.vsnd"
@@ -362,6 +407,7 @@
 	"music.chaochi" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/chaochi.vsnd"
@@ -369,6 +415,7 @@
 	"music.chimi_rebirth" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/chimi_rebirth.vsnd"
@@ -376,6 +423,7 @@
 	"music.fireworks_hachimi" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/fireworks_hachimi.vsnd"
@@ -383,6 +431,7 @@
 	"music.hami_strike" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/hami_strike.vsnd"
@@ -390,6 +439,7 @@
 	"music.ha_ah" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/ha_ah.vsnd"
@@ -397,6 +447,7 @@
 	"music.isekai_mambo" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/isekai_mambo.vsnd"
@@ -404,6 +455,7 @@
 	"music.i_hate_my_chimi" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/i_hate_my_chimi.vsnd"
@@ -411,6 +463,7 @@
 	"music.loser_mambo" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/loser_mambo.vsnd"
@@ -418,6 +471,7 @@
 	"music.polynomial_chimi" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/polynomial_chimi.vsnd"
@@ -425,6 +479,7 @@
 	"music.water_hachimi" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		volume = 0.8
 		vsnd_files = "sounds/songs/water_hachimi.vsnd"
@@ -433,6 +488,7 @@
 	"effect.maodie_ha" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		vsnd_files = "sounds/ha.vsnd"
 	}
@@ -440,6 +496,7 @@
 	"effect.manbo" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		vsnd_files = "sounds/manbo.vsnd"
 	}
@@ -447,6 +504,7 @@
 	"effect.aminos" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		vsnd_files = "sounds/aminos.vsnd"
 	}
@@ -454,6 +512,7 @@
 	"effect.hachimi" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		vsnd_files = "sounds/hachimi.vsnd"
 	}
@@ -461,6 +520,7 @@
 	"effect.hachimi_long" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		vsnd_files = "sounds/hachimi_long.vsnd"
 	}
@@ -468,6 +528,7 @@
 	"effect.omachili_manbo" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		vsnd_files = "sounds/omachili_manbo.vsnd"
 	}
@@ -475,6 +536,7 @@
 	"effect.oye" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		vsnd_files = "sounds/oye.vsnd"
 	}
@@ -482,6 +544,7 @@
 	"effect.siren_laugh" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		vsnd_files = "sounds/siren_laugh.vsnd"
 	}
@@ -489,6 +552,7 @@
 	"effect.wow" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		use_hrtf = 0.0
 		vsnd_files = "sounds/wow.vsnd"
 	}
@@ -496,6 +560,7 @@
 	"effect.hitmarker" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		volume = 0.6
 		use_hrtf = 0.0
 		vsnd_files = "sounds/hitmarker.vsnd"
@@ -504,6 +569,7 @@
 	"effect.hitmarker_headshot" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		volume = 0.6
 		use_hrtf = 0.0
 		vsnd_files = "sounds/hitmarker_headshot.vsnd"
@@ -512,6 +578,7 @@
 	"effect.music_list_scoll" =
 	{
 		type = "csgo_music"
+		use_mode_music_volume = false
 		volume = 0.7
 		use_hrtf = 0.0
 		vsnd_files = "sounds/scroll.vsnd"

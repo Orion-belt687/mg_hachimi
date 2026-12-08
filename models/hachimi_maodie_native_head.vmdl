@@ -1,0 +1,379 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:modeldoc40:version{da0ab1f8-9722-4910-94b8-10b6a08c0934} -->
+{
+	rootNode = 
+	{
+		_class = "RootNode"
+		children = 
+		[
+			{
+				_class = "RenderMeshList"
+				children = 
+				[
+					{
+						_class = "RenderMeshFile"
+						name = "o"
+						children = 
+						[
+							{
+								_class = "ReplaceMeshMaterials"
+								remaps = 
+								[
+									{
+										from = "materials/hachimi/maodie/maodie_1_nml.vmat"
+										to = "materials/hachimi/maodie/maodie_1_o.vmat"
+									},
+									{
+										from = "materials/hachimi/maodie/maodie_1_ha.vmat"
+										to = "materials/hachimi/maodie/maodie_1_o.vmat"
+									},
+									{
+										from = "materials/hachimi/maodie/maodie_1_o.vmat"
+										to = "materials/hachimi/maodie/maodie_1_o.vmat"
+									},
+								]
+								use_single_material = false
+								single_override_material = ""
+							},
+						]
+						filename = "models/maodie_target.fbx"
+						import_scale = 1.0
+						import_filter = 
+						{
+							exclude_by_default = false
+							exception_list = 
+							[
+								"mesh_141",
+								"mesh_157",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "nml"
+						children = 
+						[
+							{
+								_class = "ReplaceMeshMaterials"
+								remaps = 
+								[
+									{
+										from = "materials/hachimi/maodie/maodie_1_nml.vmat"
+										to = "materials/hachimi/maodie/maodie_1_nml.vmat"
+									},
+									{
+										from = "materials/hachimi/maodie/maodie_1_ha.vmat"
+										to = "materials/hachimi/maodie/maodie_1_nml.vmat"
+									},
+									{
+										from = "materials/hachimi/maodie/maodie_1_o.vmat"
+										to = "materials/hachimi/maodie/maodie_1_nml.vmat"
+									},
+								]
+								use_single_material = false
+								single_override_material = ""
+							},
+						]
+						filename = "models/maodie_target.fbx"
+						import_scale = 1.0
+						import_filter = 
+						{
+							exclude_by_default = false
+							exception_list = 
+							[
+								"mesh_141",
+								"mesh_157",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "ha"
+						children = 
+						[
+							{
+								_class = "ReplaceMeshMaterials"
+								remaps = 
+								[
+									{
+										from = "materials/hachimi/maodie/maodie_1_nml.vmat"
+										to = "materials/hachimi/maodie/maodie_1_ha.vmat"
+									},
+									{
+										from = "materials/hachimi/maodie/maodie_1_ha.vmat"
+										to = "materials/hachimi/maodie/maodie_1_ha.vmat"
+									},
+									{
+										from = "materials/hachimi/maodie/maodie_1_o.vmat"
+										to = "materials/hachimi/maodie/maodie_1_ha.vmat"
+									},
+								]
+								use_single_material = false
+								single_override_material = ""
+							},
+						]
+						filename = "models/maodie_target.fbx"
+						import_scale = 1.0
+						import_filter = 
+						{
+							exclude_by_default = false
+							exception_list = 
+							[
+								"mesh_141",
+								"mesh_157",
+							]
+						}
+					},
+				]
+			},
+			{
+				_class = "AnimationList"
+				children = 
+				[
+					{
+						_class = "AnimFile"
+						name = "idle"
+						is_default_idle_anim = false
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						animgraph_additive = false
+						delete_from_compiled_model = false
+						source_filename = "models/maodie_target_path.smd"
+						import_bone_scales = false
+						start_frame = -1
+						end_frame = 0
+						framerate = -1.0
+						reverse = false
+						additional_anim_files = [  ]
+					},
+					{
+						_class = "AnimFile"
+						name = "maodie_flipup"
+						children = 
+						[
+							{
+								_class = "ExtractMotion"
+								extract_tx = true
+								extract_ty = true
+								extract_tz = true
+								extract_rz = true
+								linear = true
+								quadratic = false
+								extract_initial_offset = false
+								root_bone_name = ""
+								motion_type = "Single"
+							},
+						]
+						is_default_idle_anim = false
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						animgraph_additive = false
+						delete_from_compiled_model = false
+						source_filename = "models/maodie_target_flipup.smd"
+						import_bone_scales = false
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						reverse = false
+						additional_anim_files = [  ]
+					},
+					{
+						_class = "AnimFile"
+						name = "hachimi_note_down"
+						is_default_idle_anim = true
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = true
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						animgraph_additive = false
+						delete_from_compiled_model = false
+						source_filename = "models/maodie_target_flipup.smd"
+						import_bone_scales = false
+						start_frame = 0
+						end_frame = 0
+						framerate = -1.0
+						reverse = false
+						additional_anim_files = [  ]
+					},
+					{
+						_class = "AnimFile"
+						name = "hachimi_note_up"
+						is_default_idle_anim = false
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = true
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						animgraph_additive = false
+						delete_from_compiled_model = false
+						source_filename = "models/maodie_target_flipup.smd"
+						import_bone_scales = false
+						start_frame = 8
+						end_frame = 8
+						framerate = -1.0
+						reverse = false
+						additional_anim_files = [  ]
+					},
+					{
+						_class = "AnimFile"
+						name = "hachimi_note_fold"
+						children = 
+						[
+							{
+								_class = "ExtractMotion"
+								extract_tx = true
+								extract_ty = true
+								extract_tz = true
+								extract_rz = true
+								linear = true
+								quadratic = false
+								extract_initial_offset = false
+								root_bone_name = ""
+								motion_type = "Single"
+							},
+						]
+						is_default_idle_anim = false
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						animgraph_additive = false
+						delete_from_compiled_model = false
+						source_filename = "models/hachimi_maodie_fold_away.smd"
+						import_bone_scales = false
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						reverse = false
+						additional_anim_files = [  ]
+					},
+					{
+						_class = "AnimFile"
+						name = "hachimi_note_folded"
+						is_default_idle_anim = false
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = true
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						animgraph_additive = false
+						delete_from_compiled_model = false
+						source_filename = "models/hachimi_maodie_fold_away.smd"
+						import_bone_scales = false
+						start_frame = 8
+						end_frame = 8
+						framerate = -1.0
+						reverse = false
+						additional_anim_files = [  ]
+					},
+				]
+				default_root_bone_name = ""
+			},
+			{
+				_class = "PhysicsShapeList"
+				children = 
+				[
+					{
+						_class = "PhysicsShapeBox"
+						name = "hit_head"
+						parent_bone = "tag_target"
+						surface_prop = "Wood"
+						collision_prop = "default"
+						tool_material = ""
+						origin = [ 73.851486, 3.407587, 4.27984 ]
+						angles = [ 0.0, 0.0, 0.0 ]
+						dimensions = [ 19.533337, 19.783026, 1.867863 ]
+					},
+				]
+				leave_body_collision_unmodified = false
+			},
+			{
+				_class = "BodyGroupList"
+				children = 
+				[
+					{
+						_class = "BodyGroup"
+						name = "maodie"
+						children = 
+						[
+							{
+								_class = "BodyGroupChoice"
+								name = "o"
+								meshes = 
+								[
+									"o",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								name = "nml"
+								meshes = 
+								[
+									"nml",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								name = "ha"
+								meshes = 
+								[
+									"ha",
+								]
+							},
+						]
+						hidden_in_tools = false
+						non_bodygroup_single_choice = false
+						suppress_missing_warnings = false
+					},
+				]
+			},
+		]
+		model_archetype = ""
+		primary_associated_entity = ""
+		anim_graph_name = ""
+		document_sub_type = "ModelDocSubType_None"
+	}
+}
