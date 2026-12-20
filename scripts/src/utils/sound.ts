@@ -1,5 +1,5 @@
 import { Instance } from "cs_script/point_script";
-import { createEntity } from "./entity";
+import { createEntity, destroyEntity } from "./entity";
 
 export interface SoundEffect {
     play: () => void;
@@ -28,11 +28,11 @@ export async function createSoundEvent(soundName: string, startOnSpawn: boolean 
             }
         },
         kill: () => {
-            sounds.delete(index);
+            if (!sounds.delete(index)) return;
             if (target.IsValid()) {
                 Instance.EntFireAtTarget({ target, input: "StopSound" });
-                target.Kill();
             }
+            destroyEntity(target);
         },
     };
 

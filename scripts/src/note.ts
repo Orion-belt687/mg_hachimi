@@ -1,6 +1,7 @@
 import { BaseModelEntity, Instance } from "cs_script/point_script";
 import { createEntity } from "./utils/entity";
 import { Vec } from "./utils/type_helper";
+import { toggleCollisionWireframe } from "./hit_diagnostics";
 
 export interface Frame {
     time: number;
@@ -70,6 +71,24 @@ export class Note {
     }
 
     private visible = false;
+    private collisionEnabled = false;
+    private wireframe = false;
+
+    showCollisionWireframe(enabled: boolean) {
+        const show = enabled && this.visible && this.collisionEnabled;
+        if (this.wireframe === show) return;
+        this.wireframe = show;
+        toggleCollisionWireframe(this.parts);
+    }
+
+    disableCollision() {
+        for (const target of this.parts) {
+            Instance.EntFireAtTarget({ target, input: "DisableCollision" });
+        }
+        this.collisionEnabled = false;
+        this.showCollisionWireframe(false);
+    }
+
     private _up = false;
     get up() {
         return this._up;
@@ -153,8 +172,8 @@ export class Note {
 
     hide() {
         this.visible = false;
+        this.disableCollision();
         for (const target of this.parts) {
-            Instance.EntFireAtTarget({ target, input: "DisableCollision" });
             Instance.EntFireAtTarget({ target, input: "TurnOff" });
         }
         this.moveParts(NOTE_PARKING_POSITION);
@@ -167,6 +186,7 @@ export class Note {
             Instance.EntFireAtTarget({ target, input: "TurnOn" });
             Instance.EntFireAtTarget({ target, input: "EnableCollision" });
         }
+        this.collisionEnabled = true;
     }
 
     addFrame(keyframe: Frame) {

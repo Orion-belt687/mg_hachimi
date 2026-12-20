@@ -13,6 +13,12 @@ MG_HACHIMI is a rhythm-shooting map for Counter-Strike 2. This community fork re
 - `!songs` 显示带编号的歌单。
 - `!song 2` 选择第 2 首。把 `2` 换成你想选的编号。
 
+### 命中诊断（默认关闭）
+
+- `!hitdiag normal` 显示靶子的引擎碰撞线框，命中后保留倒地动画。控制台记录命中部位、判定结果和时间偏差。
+- `!hitdiag clear` 让被有效命中的靶子立即消失，用于对照排查密集音符的遮挡。
+- `!hitdiag off` 关闭诊断。调试线框和命中点的显示取决于游戏的调试环境。
+
 ## 从源码构建
 
 需要 Node.js、npm 和 CS2 Workshop Tools。

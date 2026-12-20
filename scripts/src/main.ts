@@ -10,6 +10,7 @@ import { Vec } from "./utils/type_helper";
 import { GetPlayerSave, LoadOrCreatePlayerSave } from "./player_save";
 import { handleSongChat, showSongChatHint } from "./song_chat";
 import bundledChartInstructions from "virtual:hachimi-charts";
+import { handleHitDiagnostics, registerHitDiagnostics } from "./hit_diagnostics";
 
 let scrInsConnection: undefined | number = undefined;
 let reloaded = false;
@@ -180,6 +181,10 @@ function main() {
     Instance.ServerCommand("mp_maxmoney 90000");
     Instance.ServerCommand("mp_buytime 65535");
 
+    Instance.ServerCommand("mp_freezetime 0");
+    Instance.ServerCommand("mp_warmuptime 0");
+    Instance.ServerCommand("mp_warmup_pausetimer 0");
+
     const pulseent = Instance.FindEntityByName("pulseent");
     if (pulseent) {
         scrInsConnection = Instance.ConnectOutput(pulseent, "Instruction", ({ value }) => {
@@ -210,6 +215,7 @@ function main() {
     });
 
     let displayRefreshQueued = false;
+    let endedWarmupForPlayer = false;
     const playersShownChatHint = new Set<number>();
     Instance.OnPlayerDisconnect(({ playerSlot }) => {
         playersShownChatHint.delete(playerSlot);
@@ -237,6 +243,11 @@ function main() {
 
         const controller = player.GetPlayerController();
         if (controller) {
+            const team = player.GetTeamNumber();
+            if (!endedWarmupForPlayer && !controller.IsBot() && (team === 2 || team === 3)) {
+                endedWarmupForPlayer = true;
+                Instance.ServerCommand("mp_warmup_end");
+            }
             const slot = controller.GetPlayerSlot();
             if (!playersShownChatHint.has(slot)) {
                 playersShownChatHint.add(slot);
@@ -247,7 +258,9 @@ function main() {
     });
 
 
+    registerHitDiagnostics();
     Instance.OnPlayerChat(({ text }) => {
+        if (handleHitDiagnostics(text)) return;
         if (text === "jump") {
             enableSuperJump();
         } else {

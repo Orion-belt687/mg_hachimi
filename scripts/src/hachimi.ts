@@ -8,6 +8,7 @@ import { Frame, JUDGE_POINT, Note, NotePool } from "../src/note";
 import { SongList } from "./song_list";
 import { delay, delaySec, nextTick } from "./utils/scheduler";
 import { AlterPlayerSave, GetPlayerSave } from "./player_save";
+import { hitDiagnostics } from "./hit_diagnostics";
 
 function prependSpace(value: { toString: () => string }, count: number = 12) {
     return value.toString().padStart(count, ' ');
@@ -21,7 +22,7 @@ export class HachimiGame {
             previous.hardStopped = true;
             previous.musicStopped = true;
             previous.songList.stopPreview();
-            previous._soundPlayer?.kill();
+            previous.releaseMusicSound();
         }
         return this.instance = new HachimiGame();
     }
@@ -404,6 +405,11 @@ export class HachimiGame {
     headshotHitmarkerController: HitmarkerController = new HitmarkerController("hitmarker_particle_headshot");
     _soundPlayer: SoundEffect | undefined;
 
+    private releaseMusicSound() {
+        this._soundPlayer?.kill();
+        this._soundPlayer = undefined;
+    }
+
     constructor() {
         this.postInited = true;
 
@@ -519,6 +525,7 @@ export class HachimiGame {
         // Judging a note can remove it while its frames are running.
         for (const note of [...this.noteObjs]) {
             note.onTick(time);
+            note.showCollisionWireframe(hitDiagnostics.mode !== "off");
         }
         this.judgeTipControllers.forEach(v => v.onTick());
         this.hitmarkerController.onTick();
@@ -590,7 +597,7 @@ export class HachimiGame {
         });
 
         if (!soft) {
-            this._soundPlayer?.kill();
+            this.releaseMusicSound();
 
             this.noteObjs.forEach(v => this._pool.returnNote(v));
             this.noteObjs = [];
@@ -647,6 +654,9 @@ export class HachimiGame {
         this.canStart = false;
         this.songList._previewStarted = true;
         this.songList.stopPreview();
+        // The previous song may still have an outro after its last note.
+        // Keep it until the next start, then release its sound entity.
+        this.releaseMusicSound();
 
         this.applyChartOptions();
         Instance.EntFireAtName({
@@ -750,8 +760,11 @@ export class HachimiGame {
         const lastNoteTime = this.lastNoteTimes.get(index);
 
         const offset = note.Time - this.time - this.judgeOffset;
+        const diagnostic = hitDiagnostics.mode === "off" ? "" :
+            `[HACHI DIAG] JUDGE note=${index} lane=${note.LaneId} target=${noteObj._body.GetEntityName()} source=${["HEAD", "BODY", "TIMEOUT"][where]} offsetMs=${(offset * 1000).toFixed(1)}`;
 
         if (offset > C.JUDGE_RANGE_SETS[this.judgeOption].POOR) {
+            if (diagnostic) Instance.Msg(diagnostic + " result=IGNORED_EARLY");
             return true;
         }
 
@@ -761,6 +774,7 @@ export class HachimiGame {
             const minJudgeTime = lastNoteTime + (note.Time - lastNoteTime) / 2 - this.judgeOffset;
 
             if (this.time - this.judgeOffset < minJudgeTime) {
+                if (diagnostic) Instance.Msg(diagnostic + " result=IGNORED_SAME_LANE");
                 return true;
             }
         }
@@ -783,6 +797,7 @@ export class HachimiGame {
             this.gameplayStatus.poor++;
             return 4;
         })();
+        if (diagnostic) Instance.Msg(diagnostic + " result=" + C.JUDGE_TO_TEXT[judgement]);
 
         if (judgement != 4) {
             this.gameplayStatus.offset = (this.gameplayStatus.offset + offset) / 2;
@@ -837,8 +852,14 @@ export class HachimiGame {
             this.judgeTipControllers[note.LaneId].setText(`${C.JUDGE_TO_TEXT[judgement]}`);
         }
 
-        noteObj.bodygroup = 1;
-        noteObj.up = false;
+        // A settled target must not stop the next projectile while its fold animation plays.
+        if (hitDiagnostics.mode === "clear" && where !== 2) {
+            noteObj.hide();
+        } else {
+            noteObj.disableCollision();
+            noteObj.bodygroup = 1;
+            noteObj.up = false;
+        }
         noteObj.onhit = undefined;
         noteObj.clearFrames();
 
